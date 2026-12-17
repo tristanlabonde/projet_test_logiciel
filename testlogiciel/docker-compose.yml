@@ -1,0 +1,11 @@
+services:
+  tests:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven-cache:/root/.m2
+    command: ["mvn", "clean", "test"]
+
+volumes:
+  maven-cache:
