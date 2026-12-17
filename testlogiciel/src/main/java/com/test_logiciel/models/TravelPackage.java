@@ -4,40 +4,40 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TravelPackage {
-    private List<Trip> outboundTrips;
-    private List<Trip> returnTrips;
+    private Journey outboundJourney;
+    private Journey returnJourney;
     private Hotel hotel;
     private int nights;
     private List<Activity> activities;
 
-    public TravelPackage(List<Trip> outboundTrips, List<Trip> returnTrips, Hotel hotel, int nights, List<Activity> activities) {
-        this.setOutboundTrips(outboundTrips);
-        this.setReturnTrips(returnTrips);
+    public TravelPackage(Journey outboundJourney, Journey returnJourney, Hotel hotel, int nights, List<Activity> activities) {
+        this.setOutboundJourney(outboundJourney);
+        this.setReturnJourney(returnJourney);
         this.setHotel(hotel);
         this.setNights(nights);
         this.setActivities(activities);
     }
 
-    public List<Trip> getOutboundTrips() {
-        return List.copyOf(outboundTrips);
+    public Journey getOutboundJourney() {
+        return outboundJourney;
     }
 
-    public void setOutboundTrips(List<Trip> outboundTrips) {
-        if (outboundTrips == null) {
-            throw new IllegalArgumentException("Invalid outbound trips");
+    public void setOutboundJourney(Journey outboundJourney) {
+        if (outboundJourney == null) {
+            throw new IllegalArgumentException("Invalid outbound journey");
         }
-        this.outboundTrips = new ArrayList<>(outboundTrips);
+        this.outboundJourney = outboundJourney;
     }
 
-    public List<Trip> getReturnTrips() {
-        return List.copyOf(returnTrips);
+    public Journey getReturnJourney() {
+        return returnJourney;
     }
 
-    public void setReturnTrips(List<Trip> returnTrips) {
-        if (returnTrips == null) {
-            throw new IllegalArgumentException("Invalid return trips");
+    public void setReturnJourney(Journey returnJourney) {
+        if (returnJourney == null) {
+            throw new IllegalArgumentException("Invalid return journey");
         }
-        this.returnTrips = new ArrayList<>(returnTrips);
+        this.returnJourney = returnJourney;
     }
 
     public Hotel getHotel() {
@@ -45,6 +45,9 @@ public class TravelPackage {
     }
 
     public void setHotel(Hotel hotel) {
+        if(hotel == null){
+            throw new IllegalArgumentException("Invalid hotel");
+        }
         this.hotel = hotel;
     }
 

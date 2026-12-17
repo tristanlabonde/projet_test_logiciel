@@ -56,7 +56,7 @@ public class Hotel {
     }
 
     public void setNote(double note) {
-        if (!Double.isFinite(note) || note <0 || note > 5) {
+        if (!Double.isFinite(note) || note <1 || note > 5) {
             throw new IllegalArgumentException("Invalid note");
         }
         this.note = note;
