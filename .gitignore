@@ -1,0 +1,40 @@
+# Java & logs JVM
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+# Garde le wrapper Maven si tu l'utilises
+!.mvn/wrapper/maven-wrapper.jar
+
+# JaCoCo (couverture de tests)
+jacoco.exec
+*.exec
+target/site/jacoco/
+
+# VS Code & extension Java Red Hat / Microsoft
+.vscode/
+*.code-workspace
+.factorypath
+.settings/
+.classpath
+.project
+
+# Système & variables locales
+.DS_Store
+Thumbs.db
+.env
+*.local
