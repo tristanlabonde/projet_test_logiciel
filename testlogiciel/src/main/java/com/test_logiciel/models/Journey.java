@@ -3,24 +3,18 @@ package com.test_logiciel.models;
 import java.time.Duration;
 import java.util.List;
 
-public class Journey {
+public final class Journey {
 
-    private static final Duration MIN_CONNECTION_TIME =
-        Duration.ofMinutes(30);
+    private final List<Trip> trips;
 
-    private List<Trip> trips;
+    public Journey(List<Trip> trips, ConnectionTimePolicy policy) {
 
-    public Journey(List<Trip> trips) {
-        this.setTrips(trips);
-    }
-
-    public List<Trip> getTrips() {
-        return List.copyOf(trips);
-    }
-
-    public void setTrips(List<Trip> trips) {
         if (trips == null || trips.isEmpty()) {
             throw new IllegalArgumentException("Invalid trips");
+        }
+
+        if (policy == null) {
+            throw new IllegalArgumentException("Invalid connection policy");
         }
 
         for (Trip trip : trips) {
@@ -30,13 +24,19 @@ public class Journey {
         }
 
         for (int i = 0; i < trips.size() - 1; i++) {
-            validateConnection(trips.get(i), trips.get(i + 1));
+            validateConnection(trips.get(i), trips.get(i + 1), policy);
         }
 
         this.trips = List.copyOf(trips);
     }
 
-    private void validateConnection(Trip first, Trip second) {
+    public List<Trip> getTrips() {
+        return trips;
+    }
+
+    private void validateConnection(Trip first, Trip second,
+                                    ConnectionTimePolicy policy) {
+
         if (!first.getEndCity().equals(second.getStartCity())) {
             throw new IllegalArgumentException("Inconsistent connection cities");
         }
@@ -50,7 +50,15 @@ public class Journey {
             second.getDepartureDateTime()
         );
 
-        if (connectionTime.compareTo(MIN_CONNECTION_TIME) < 0) {
+        Duration minimumTime = policy.getMinimumConnectionTime(
+            first.getEndCity()
+        );
+
+        if (minimumTime == null || minimumTime.isNegative()) {
+            throw new IllegalArgumentException("Invalid minimum connection time");
+        }
+
+        if (connectionTime.compareTo(minimumTime) < 0) {
             throw new IllegalArgumentException("Insufficient connection time");
         }
     }
