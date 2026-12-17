@@ -9,6 +9,13 @@ public class Trip {
 
     private Integer price;
 
+    public Trip(String startCity, String endCity, Transports transport, Integer price){
+        this.setStartCity(startCity);
+        this.setEndCity(endCity);
+        this.setTransport(transport);
+        this.setPrice(price);
+    }
+
     public String getStartCity() {
         return startCity;
     }
