@@ -23,6 +23,8 @@ public class Trip {
         this.setEndCity(endCity);
         this.setTransport(transport);
         this.setPrice(price);
+        this.setDepartureDateTime(departureDateTime);
+        this.setArrivalDateTime(arrivalDateTime);
     }
 
     public Duration getDuration() {
@@ -56,7 +58,7 @@ public class Trip {
     public String getStartCity() {
         return startCity;
     }
-    
+
     public void setStartCity(String startCity) {
         if (startCity == null || startCity.isBlank()) {
             throw new IllegalArgumentException("Invalid City");
