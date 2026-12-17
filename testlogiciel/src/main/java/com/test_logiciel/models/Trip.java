@@ -1,4 +1,4 @@
-package models;
+package com.test_logiciel.models;
 
 public class Trip {
     private String startCity;
