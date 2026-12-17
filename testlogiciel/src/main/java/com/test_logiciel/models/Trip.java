@@ -7,9 +7,9 @@ public class Trip {
 
     private Transports transport;
 
-    private Integer price;
+    private double price;
 
-    public Trip(String startCity, String endCity, Transports transport, Integer price){
+    public Trip(String startCity, String endCity, Transports transport, double price){
         this.setStartCity(startCity);
         this.setEndCity(endCity);
         this.setTransport(transport);
@@ -20,6 +20,10 @@ public class Trip {
         return startCity;
     }
     public void setStartCity(String startCity) {
+        if (startCity == null || startCity.isBlank()) {
+            throw new IllegalArgumentException("Invalid City");
+        }
+        
         this.startCity = startCity;
     }
 
@@ -27,6 +31,10 @@ public class Trip {
         return endCity;
     }
     public void setEndCity(String endCity) {
+        if (endCity == null || endCity.isBlank()) {
+            throw new IllegalArgumentException("Invalid City");
+        }
+
         this.endCity = endCity;
     }
 
@@ -34,13 +42,20 @@ public class Trip {
         return transport;
     }
     public void setTransport(Transports transport) {
+        if (transport == null ) {
+            throw new IllegalArgumentException("Invalid transport");
+        }
+
         this.transport = transport;
     }
 
-    public Integer getPrice() {
+    public double getPrice() {
         return price;
     }
-    public void setPrice(Integer price) {
+    public void setPrice(double price) {
+        if (!Double.isFinite(price) || price <0 ) {
+            throw new IllegalArgumentException("Invalid price");
+        }
         this.price = price;
     }
 }

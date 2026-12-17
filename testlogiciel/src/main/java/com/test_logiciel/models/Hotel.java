@@ -5,22 +5,25 @@ public class Hotel {
 
     private String city;
 
-    private Double note;
+    private double note;
 
-    private Double pricePerNight;
+    private double pricePerNight;
 
-    public Hotel(String address, String city, Double note, Double pricePerNight){
+    public Hotel(String address, String city, double note, double pricePerNight){
         this.setAddress(address);
         this.setCity(city);
         this.setNote(note);
         this.setPricePerNight(pricePerNight);
     }
 
-    public Double getPricePerNight() {
+    public double getPricePerNight() {
         return pricePerNight;
     }
 
-    public void setPricePerNight(Double pricePerNight) {
+    public void setPricePerNight(double pricePerNight) {
+        if (!Double.isFinite(pricePerNight) || pricePerNight <0) {
+            throw new IllegalArgumentException("Invalid pricePerNight");
+        }
         this.pricePerNight = pricePerNight;
     }
 
@@ -29,6 +32,10 @@ public class Hotel {
     }
 
     public void setAddress(String address) {
+        if (address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Invalid address");
+        }
+
         this.address = address;
     }
 
@@ -37,14 +44,21 @@ public class Hotel {
     }
 
     public void setCity(String city) {
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException("Invalid city");
+        }
+
         this.city = city;
     }
     
-    public Double getNote() {
+    public double getNote() {
         return note;
     }
 
-    public void setNote(Double note) {
+    public void setNote(double note) {
+        if (!Double.isFinite(note) || note <0 || note > 5) {
+            throw new IllegalArgumentException("Invalid note");
+        }
         this.note = note;
     }
 }
