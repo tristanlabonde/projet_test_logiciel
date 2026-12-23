@@ -34,6 +34,14 @@ public final class Journey {
         return trips;
     }
 
+    public double price() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public Duration duration() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
     private void validateConnection(Trip first, Trip second,
                                     ConnectionTimePolicy policy) {
 

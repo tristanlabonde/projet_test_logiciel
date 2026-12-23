@@ -81,4 +81,8 @@ public final class TravelPackage {
     public List<Activity> getActivities() {
         return activities;
     }
+
+    public double totalPrice() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }
