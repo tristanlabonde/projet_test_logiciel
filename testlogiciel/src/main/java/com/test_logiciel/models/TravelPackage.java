@@ -5,16 +5,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public final class TravelPackage {
-
-    private final Journey outboundJourney;
-    private final Journey returnJourney;
-    private final Hotel hotel;
-    private final int nights;
-    private final List<Activity> activities;
-
-    public TravelPackage(Journey outboundJourney, Journey returnJourney, Hotel hotel, int nights, List<Activity> activities) {
-
+public record TravelPackage(
+    Journey outboundJourney,
+    Journey returnJourney,
+    Hotel hotel,
+    int nights,
+    List<Activity> activities
+) {
+    public TravelPackage {
         if (outboundJourney == null) {
             throw new IllegalArgumentException("Invalid outbound journey");
         }
@@ -33,15 +31,10 @@ public final class TravelPackage {
 
         validateActivities(activities);
 
-        this.outboundJourney = outboundJourney;
-        this.returnJourney = returnJourney;
-        this.hotel = hotel;
-        this.nights = nights;
-        this.activities = List.copyOf(activities);
+        activities = List.copyOf(activities);
     }
 
-    private void validateActivities(List<Activity> activities) {
-
+    private static void validateActivities(List<Activity> activities) {
         if (activities == null) {
             throw new IllegalArgumentException("Invalid activities");
         }
@@ -49,12 +42,11 @@ public final class TravelPackage {
         Set<LocalDate> usedDates = new HashSet<>();
 
         for (Activity activity : activities) {
-
             if (activity == null) {
                 throw new IllegalArgumentException("Invalid activity");
             }
 
-            if (!usedDates.add(activity.getDate())) {
+            if (!usedDates.add(activity.date())) {
                 throw new IllegalArgumentException(
                     "Multiple activities on the same date"
                 );
@@ -62,27 +54,15 @@ public final class TravelPackage {
         }
     }
 
-    public Journey getOutboundJourney() {
-        return outboundJourney;
-    }
-
-    public Journey getReturnJourney() {
-        return returnJourney;
-    }
-
-    public Hotel getHotel() {
-        return hotel;
-    }
-
-    public int getNights() {
-        return nights;
-    }
-
-    public List<Activity> getActivities() {
-        return activities;
-    }
-
     public double totalPrice() {
-        throw new UnsupportedOperationException("Not implemented");
+        double transportPrice = outboundJourney.price() + returnJourney.price();
+
+        double hotelPrice = hotel.pricePerNight() * nights;
+
+        double activitiesPrice = activities.stream()
+            .mapToDouble(Activity::price)
+            .sum();
+
+        return transportPrice + hotelPrice + activitiesPrice;
     }
 }

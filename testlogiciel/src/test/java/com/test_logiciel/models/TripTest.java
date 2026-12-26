@@ -9,6 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.test_logiciel.search.TripRequest;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class TripTest {
@@ -34,12 +36,12 @@ class TripTest {
     void constructor_withValidValues_shouldCreateTrip() {
         Trip trip = new Trip(startCity, endCity, transport, price, departure, arrival);
 
-        assertEquals(startCity, trip.getStartCity());
-        assertEquals(endCity, trip.getEndCity());
-        assertEquals(transport, trip.getTransport());
-        assertEquals(price, trip.getPrice());
-        assertEquals(departure, trip.getDepartureDateTime());
-        assertEquals(arrival, trip.getArrivalDateTime());
+        assertEquals(startCity, trip.startCity());
+        assertEquals(endCity, trip.endCity());
+        assertEquals(transport, trip.transport());
+        assertEquals(price, trip.price());
+        assertEquals(departure, trip.departureDateTime());
+        assertEquals(arrival, trip.arrivalDateTime());
     }
 
     @ParameterizedTest
@@ -72,7 +74,7 @@ class TripTest {
     void constructor_withValidPrice_shouldCreateTrip(double validPrice) {
         Trip trip = new Trip(startCity, endCity, transport, validPrice, departure, arrival);
 
-        assertEquals(validPrice, trip.getPrice());
+        assertEquals(validPrice, trip.price());
     }
 
     @ParameterizedTest
@@ -125,14 +127,14 @@ class TripTest {
 
         Trip trip = new Trip(startCity, endCity, transport, price, departure, validArrival);
 
-        assertEquals(validArrival, trip.getArrivalDateTime());
+        assertEquals(validArrival, trip.arrivalDateTime());
     }
 
     @Test
     void getDuration_withTwoHourTrip_shouldReturnTwoHours() {
         Trip trip = new Trip(startCity, endCity, transport, price, departure, arrival);
 
-        assertEquals(Duration.ofHours(2), trip.getDuration());
+        assertEquals(Duration.ofHours(2), trip.duration());
     }
 
     @Test
@@ -144,6 +146,18 @@ class TripTest {
             startCity, endCity, transport, price, nightDeparture, nightArrival
         );
 
-        assertEquals(Duration.ofHours(3), trip.getDuration());
+        assertEquals(Duration.ofHours(3), trip.duration());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Bordeaux", "bordeaux", " Bordeaux "})
+    void constructor_withSameOriginAndDestination_shouldThrowException(
+        String invalidDestination
+    ) {
+        assertThrows(IllegalArgumentException.class, () ->
+            new Trip(
+                startCity, invalidDestination, transport, price, departure, arrival
+            )
+        );
     }
 }

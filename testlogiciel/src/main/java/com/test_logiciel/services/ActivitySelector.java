@@ -1,9 +1,10 @@
 package com.test_logiciel.services;
 
-import com.test_logiciel.models.ActivitySelection;
 import com.test_logiciel.models.Hotel;
-import com.test_logiciel.models.SearchCriteria;
 import com.test_logiciel.repositories.ActivityRepository;
+import com.test_logiciel.search.ActivitySelection;
+import com.test_logiciel.search.SearchCriteria;
+
 import java.util.Objects;
 
 public class ActivitySelector {

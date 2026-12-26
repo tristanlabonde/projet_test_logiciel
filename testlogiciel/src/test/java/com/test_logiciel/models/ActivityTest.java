@@ -31,11 +31,11 @@ class ActivityTest {
     void constructor_withValidValues_shouldCreateActivity() {
         Activity activity = new Activity(address, date, category, price, city);
 
-        assertEquals(address, activity.getAddress());
-        assertEquals(city, activity.getCity());
-        assertEquals(date, activity.getDate());
-        assertEquals(category, activity.getActivityCategorie());
-        assertEquals(price, activity.getPrice());
+        assertEquals(address, activity.address());
+        assertEquals(city, activity.city());
+        assertEquals(date, activity.date());
+        assertEquals(category, activity.activityCategorie());
+        assertEquals(price, activity.price());
     }
 
     @ParameterizedTest
@@ -75,7 +75,7 @@ class ActivityTest {
     void constructor_withValidPrice_shouldCreateActivity(double validPrice) {
         Activity activity = new Activity(address, date, category, validPrice, city);
 
-        assertEquals(validPrice, activity.getPrice());
+        assertEquals(validPrice, activity.price());
     }
 
     @ParameterizedTest

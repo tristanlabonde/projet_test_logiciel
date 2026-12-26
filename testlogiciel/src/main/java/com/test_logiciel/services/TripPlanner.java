@@ -1,8 +1,9 @@
 package com.test_logiciel.services;
 
-import com.test_logiciel.models.SearchCriteria;
-import com.test_logiciel.models.SearchResult;
 import java.util.Objects;
+
+import com.test_logiciel.search.SearchCriteria;
+import com.test_logiciel.search.SearchResult;
 
 public class TripPlanner {
     private final JourneyFinder journeyFinder;

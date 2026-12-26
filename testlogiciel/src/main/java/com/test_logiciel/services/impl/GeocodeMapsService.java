@@ -2,8 +2,7 @@ package com.test_logiciel.services.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import com.test_logiciel.models.Coordinates;
+import com.test_logiciel.geocoding.Coordinates;
 import com.test_logiciel.services.GeocodingService;
 
 import java.io.IOException;
@@ -67,25 +66,18 @@ public class GeocodeMapsService implements GeocodingService {
             );
 
             if (response.statusCode() != 200) {
-                throw new IllegalStateException(
-                        "Geocoding API error: HTTP "
-                                + response.statusCode()
-                );
+                throw new IllegalStateException("Geocoding API error: HTTP "+ response.statusCode());
             }
 
             JsonNode results = objectMapper.readTree(response.body());
 
             if (!results.isArray() || results.isEmpty()) {
-                throw new IllegalStateException(
-                        "No coordinates found for: " + postalAddress
-                );
+                throw new IllegalStateException("No coordinates found for: " + postalAddress);
             }
 
             JsonNode firstResult = results.get(0);
             if (!firstResult.isObject()) {
-                throw new IllegalStateException(
-                        "Invalid coordinates in geocoding API response"
-                );
+                throw new IllegalStateException("Invalid coordinates in geocoding API response");
             }
 
             double latitude = readCoordinate(firstResult.path("lat"));
@@ -94,32 +86,24 @@ public class GeocodeMapsService implements GeocodingService {
             return new Coordinates(latitude, longitude);
 
         } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Unable to contact geocoding API", e
-            );
+            throw new IllegalStateException("Unable to contact geocoding API", e);
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
 
-            throw new IllegalStateException(
-                    "Geocoding request interrupted", e
-            );
+            throw new IllegalStateException("Geocoding request interrupted", e);
         }
     }
 
     private double readCoordinate(JsonNode value) {
         if (value == null || (!value.isNumber() && !value.isTextual())) {
-            throw new IllegalStateException(
-                    "Invalid coordinates in geocoding API response"
-            );
+            throw new IllegalStateException("Invalid coordinates in geocoding API response");
         }
 
         double coordinate = value.asDouble(Double.NaN);
         
         if (!Double.isFinite(coordinate)) {
-            throw new IllegalStateException(
-                    "Invalid coordinates in geocoding API response"
-            );
+            throw new IllegalStateException("Invalid coordinates in geocoding API response");
         }
 
         return coordinate;

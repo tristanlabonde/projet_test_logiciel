@@ -3,16 +3,16 @@ package com.test_logiciel.models;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-public final class Trip {
+public record Trip(
+    String startCity,
+    String endCity,
+    Transports transport,
+    double price,
+    LocalDateTime departureDateTime,
+    LocalDateTime arrivalDateTime
+) {
+    public Trip {
 
-    private final String startCity;
-    private final String endCity;
-    private final Transports transport;
-    private final LocalDateTime departureDateTime;
-    private final LocalDateTime arrivalDateTime;
-    private final double price;
-
-    public Trip(String startCity, String endCity, Transports transport, double price, LocalDateTime departureDateTime, LocalDateTime arrivalDateTime) {
 
         if (startCity == null || startCity.isBlank()) {
             throw new IllegalArgumentException("Invalid start city");
@@ -20,6 +20,10 @@ public final class Trip {
 
         if (endCity == null || endCity.isBlank()) {
             throw new IllegalArgumentException("Invalid end city");
+        }
+
+        if (startCity.strip().equalsIgnoreCase(endCity.strip())) {
+            throw new IllegalArgumentException("Start and end cities must be different");
         }
 
         if (transport == null) {
@@ -38,40 +42,9 @@ public final class Trip {
             !arrivalDateTime.isAfter(departureDateTime)) {
             throw new IllegalArgumentException("Invalid arrival date");
         }
-
-        this.startCity = startCity;
-        this.endCity = endCity;
-        this.transport = transport;
-        this.departureDateTime = departureDateTime;
-        this.arrivalDateTime = arrivalDateTime;
-        this.price = price;
     }
 
-    public String getStartCity() {
-        return startCity;
-    }
-
-    public String getEndCity() {
-        return endCity;
-    }
-
-    public Transports getTransport() {
-        return transport;
-    }
-
-    public LocalDateTime getDepartureDateTime() {
-        return departureDateTime;
-    }
-
-    public LocalDateTime getArrivalDateTime() {
-        return arrivalDateTime;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public Duration getDuration() {
+    public Duration duration() {
         return Duration.between(departureDateTime, arrivalDateTime);
     }
 }

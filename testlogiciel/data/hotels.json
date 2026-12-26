@@ -1,0 +1,20 @@
+[
+    {
+        "address": "10 rue Victor Hugo",
+        "city": "Paris",
+        "note": 4.5,
+        "pricePerNight": 120.0
+    },
+    {
+        "address": "20 rue de Rivoli",
+        "city": "Paris",
+        "note": 3.0,
+        "pricePerNight": 80.0
+    },
+    {
+        "address": "15 rue Sainte-Catherine",
+        "city": "Bordeaux",
+        "note": 4.0,
+        "pricePerNight": 95.0
+    }
+]

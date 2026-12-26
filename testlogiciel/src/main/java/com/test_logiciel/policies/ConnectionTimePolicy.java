@@ -1,4 +1,4 @@
-package com.test_logiciel.models;
+package com.test_logiciel.policies;
 
 import java.time.Duration;
 

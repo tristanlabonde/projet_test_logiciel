@@ -1,8 +1,8 @@
 package com.test_logiciel.services;
 
-import com.test_logiciel.models.ConnectionTimePolicy;
 import com.test_logiciel.models.Journey;
 import com.test_logiciel.models.Transports;
+import com.test_logiciel.policies.ConnectionTimePolicy;
 import com.test_logiciel.repositories.TripRepository;
 import java.time.LocalDate;
 import java.util.List;

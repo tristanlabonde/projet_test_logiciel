@@ -27,10 +27,10 @@ class HotelTest {
     void constructor_withValidValues_shouldCreateHotel() {
         Hotel hotel = new Hotel(address, city, note, pricePerNight);
 
-        assertEquals(address, hotel.getAddress());
-        assertEquals(city, hotel.getCity());
-        assertEquals(note, hotel.getNote());
-        assertEquals(pricePerNight, hotel.getPricePerNight());
+        assertEquals(address, hotel.address());
+        assertEquals(city, hotel.city());
+        assertEquals(note, hotel.note());
+        assertEquals(pricePerNight, hotel.pricePerNight());
     }
 
     @ParameterizedTest
@@ -56,7 +56,7 @@ class HotelTest {
     void constructor_withValidNote_shouldCreateHotel(double validNote) {
         Hotel hotel = new Hotel(address, city, validNote, pricePerNight);
 
-        assertEquals(validNote, hotel.getNote());
+        assertEquals(validNote, hotel.note());
     }
 
     @ParameterizedTest
@@ -78,7 +78,7 @@ class HotelTest {
     void constructor_withValidPrice_shouldCreateHotel(double validPrice) {
         Hotel hotel = new Hotel(address, city, note, validPrice);
 
-        assertEquals(validPrice, hotel.getPricePerNight());
+        assertEquals(validPrice, hotel.pricePerNight());
     }
 
     @ParameterizedTest

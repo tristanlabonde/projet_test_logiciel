@@ -1,0 +1,26 @@
+[
+    {
+        "startCity": "Angers",
+        "endCity": "Rouen",
+        "transport": "TRAIN",
+        "price": 30.0,
+        "departureDateTime": "2027-03-15T08:00:00",
+        "arrivalDateTime": "2027-03-15T10:00:00"
+    },
+    {
+        "startCity": "Rouen",
+        "endCity": "Paris",
+        "transport": "TRAIN",
+        "price": 40.0,
+        "departureDateTime": "2027-03-15T10:30:00",
+        "arrivalDateTime": "2027-03-15T12:00:00"
+    },
+    {
+        "startCity": "Paris",
+        "endCity": "Bordeaux",
+        "transport": "AVION",
+        "price": 70.0,
+        "departureDateTime": "2027-03-15T14:00:00",
+        "arrivalDateTime": "2027-03-15T15:00:00"
+    }
+]

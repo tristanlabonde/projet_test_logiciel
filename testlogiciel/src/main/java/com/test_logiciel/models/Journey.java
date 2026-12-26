@@ -3,6 +3,8 @@ package com.test_logiciel.models;
 import java.time.Duration;
 import java.util.List;
 
+import com.test_logiciel.policies.ConnectionTimePolicy;
+
 public final class Journey {
 
     private final List<Trip> trips;
@@ -35,31 +37,36 @@ public final class Journey {
     }
 
     public double price() {
-        throw new UnsupportedOperationException("Not implemented");
+        return trips.stream()
+            .mapToDouble(Trip::price)
+            .sum();
     }
 
     public Duration duration() {
-        throw new UnsupportedOperationException("Not implemented");
+        return Duration.between(
+            trips.get(0).departureDateTime(),
+            trips.get(trips.size() - 1).arrivalDateTime()
+        );
     }
 
     private void validateConnection(Trip first, Trip second,
                                     ConnectionTimePolicy policy) {
 
-        if (!first.getEndCity().equals(second.getStartCity())) {
+        if (!first.endCity().equals(second.startCity())) {
             throw new IllegalArgumentException("Inconsistent connection cities");
         }
 
-        if (first.getTransport() != second.getTransport()) {
+        if (first.transport() != second.transport()) {
             throw new IllegalArgumentException("Inconsistent transports");
         }
 
         Duration connectionTime = Duration.between(
-            first.getArrivalDateTime(),
-            second.getDepartureDateTime()
+            first.arrivalDateTime(),
+            second.departureDateTime()
         );
 
         Duration minimumTime = policy.getMinimumConnectionTime(
-            first.getEndCity()
+            first.endCity()
         );
 
         if (minimumTime == null || minimumTime.isNegative()) {
