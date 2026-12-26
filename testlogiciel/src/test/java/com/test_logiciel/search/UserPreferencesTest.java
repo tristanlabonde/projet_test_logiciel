@@ -55,8 +55,6 @@ class UserPreferencesTest {
         assertEquals(rankingPriority, preferences.rankingPriority());
     }
 
-    // Transport
-
     @Test
     void constructor_withNullTransport_shouldCreateUserPreferences() {
         UserPreferences preferences = new UserPreferences(
@@ -78,8 +76,6 @@ class UserPreferencesTest {
             )
         );
     }
-
-    // Minimum note
 
     @Test
     void constructor_withNullMinNote_shouldCreateUserPreferences() {
@@ -126,8 +122,6 @@ class UserPreferencesTest {
         );
     }
 
-    // Hotel sort
-
     @Test
     void constructor_withNullHotelSort_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -138,8 +132,6 @@ class UserPreferencesTest {
             )
         );
     }
-
-    // Categories
 
     @Test
     void constructor_withEmptyCategories_shouldCreateUserPreferences() {
@@ -179,8 +171,6 @@ class UserPreferencesTest {
         );
     }
 
-    // Immutability
-
     @Test
     void constructor_withMutableCategories_shouldMakeDefensiveCopy() {
         Set<ActivityCategories> mutableCategories =
@@ -209,8 +199,6 @@ class UserPreferencesTest {
             preferences.categories().add(ActivityCategories.EXPOSITION)
         );
     }
-
-    // Maximum distance
 
     @Test
     void constructor_withNullMaxDistance_shouldCreateUserPreferences() {

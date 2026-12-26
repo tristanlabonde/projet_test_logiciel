@@ -241,8 +241,6 @@ class JourneyTest {
         assertEquals(140.0, journey.price(), 0.001);
     }
 
-    // Duration
-
     @Test
     void duration_withMultipleTrips_shouldIncludeConnections() {
         Journey journey = new Journey(

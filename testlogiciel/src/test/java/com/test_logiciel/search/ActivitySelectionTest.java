@@ -45,8 +45,6 @@ class ActivitySelectionTest {
         errors = List.of("Geocoding service unavailable");
     }
 
-    // Valid selections
-
     @Test
     void constructor_withActivitiesWithoutErrors_shouldCreateActivitySelection() {
         ActivitySelection selection = new ActivitySelection(
@@ -87,8 +85,6 @@ class ActivitySelectionTest {
         assertEquals(errors, selection.errors());
     }
 
-    // Activities
-
     @Test
     void constructor_withNullActivities_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -104,8 +100,6 @@ class ActivitySelectionTest {
             new ActivitySelection(invalidActivities, errors)
         );
     }
-
-    // Errors
 
     @Test
     void constructor_withNullErrors_shouldThrowException() {
@@ -126,8 +120,6 @@ class ActivitySelectionTest {
             new ActivitySelection(activities, invalidErrors)
         );
     }
-
-    // Immutability
 
     @Test
     void constructor_withMutableActivities_shouldMakeDefensiveCopy() {

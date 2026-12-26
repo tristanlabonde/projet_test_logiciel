@@ -54,8 +54,6 @@ class SearchResultTest {
         errors = List.of("Geocoding service unavailable");
     }
 
-    // Valid results
-
     @Test
     void constructor_withPackagesWithoutErrors_shouldCreateSearchResult() {
         SearchResult result = new SearchResult(packages, null, List.of());
@@ -96,8 +94,6 @@ class SearchResultTest {
         assertEquals(errors, result.errors());
     }
 
-    // Packages
-
     @Test
     void constructor_withNullPackages_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -114,8 +110,6 @@ class SearchResultTest {
         );
     }
 
-    // Empty reason
-
     @Test
     void constructor_withPackagesAndEmptyReason_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -129,8 +123,6 @@ class SearchResultTest {
             new SearchResult(List.of(), null, List.of())
         );
     }
-
-    // Errors
 
     @Test
     void constructor_withNullErrors_shouldThrowException() {
@@ -151,8 +143,6 @@ class SearchResultTest {
             new SearchResult(packages, null, invalidErrors)
         );
     }
-
-    // Immutability
 
     @Test
     void constructor_withMutablePackages_shouldMakeDefensiveCopy() {

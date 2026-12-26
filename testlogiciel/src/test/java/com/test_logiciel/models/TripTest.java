@@ -142,9 +142,7 @@ class TripTest {
         LocalDateTime nightDeparture = LocalDateTime.of(2027, 3, 15, 23, 0);
         LocalDateTime nightArrival = LocalDateTime.of(2027, 3, 16, 2, 0);
 
-        Trip trip = new Trip(
-            startCity, endCity, transport, price, nightDeparture, nightArrival
-        );
+        Trip trip = new Trip(startCity, endCity, transport, price, nightDeparture, nightArrival);
 
         assertEquals(Duration.ofHours(3), trip.duration());
     }
@@ -155,9 +153,7 @@ class TripTest {
         String invalidDestination
     ) {
         assertThrows(IllegalArgumentException.class, () ->
-            new Trip(
-                startCity, invalidDestination, transport, price, departure, arrival
-            )
+            new Trip(startCity, invalidDestination, transport, price, departure, arrival)
         );
     }
 }

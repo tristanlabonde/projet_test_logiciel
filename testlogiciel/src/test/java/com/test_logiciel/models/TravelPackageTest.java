@@ -70,9 +70,7 @@ class TravelPackageTest {
 
     @Test
     void constructor_withValidValues_shouldCreateTravelPackage() {
-        TravelPackage travelPackage = new TravelPackage(
-            outboundJourney, returnJourney, hotel, nights, activities
-        );
+        TravelPackage travelPackage = new TravelPackage( outboundJourney, returnJourney, hotel, nights, activities);
 
         assertEquals(outboundJourney, travelPackage.outboundJourney());
         assertEquals(returnJourney, travelPackage.returnJourney());
@@ -163,8 +161,7 @@ class TravelPackageTest {
             "Paris"
         );
 
-        List<Activity> invalidActivities =
-            List.of(activity1, conflictingActivity);
+        List<Activity> invalidActivities =List.of(activity1, conflictingActivity);
 
         assertThrows(IllegalArgumentException.class, () ->
             new TravelPackage(
