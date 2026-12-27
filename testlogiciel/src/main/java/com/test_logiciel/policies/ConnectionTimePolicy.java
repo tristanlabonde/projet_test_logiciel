@@ -8,7 +8,7 @@ public interface ConnectionTimePolicy {
     Duration getMinimumConnectionTime(String city);
 
     /*
-    Utilisiation:
+    Utilisation:
 
     Map<String, Duration> connectionTimes = Map.of(
         "Rouen", Duration.ofMinutes(30),
