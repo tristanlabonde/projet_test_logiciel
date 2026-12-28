@@ -56,8 +56,8 @@ public class ActivitySelector {
                 && activity.date().isBefore(endDate))
             .filter(activity -> preferences.categories().isEmpty()
                 || preferences.categories().contains(activity.activityCategorie()))
-            .sorted(Comparator.comparing(Activity::date)
-                .thenComparingDouble(Activity::price))
+            .sorted(Comparator.comparingDouble(Activity::price)
+                .thenComparing(Activity::date))
             .toList();
 
         List<String> errors = new ArrayList<>();
@@ -66,12 +66,10 @@ public class ActivitySelector {
             try {
                 hotelCoordinates = geocodeAddress(hotel.address());
                 if (hotelCoordinates == null) {
-                    errors.add("Geocoding returned no coordinates for hotel: "
-                        + hotel.address());
+                    errors.add("Geocoding returned no coordinates for hotel: "+ hotel.address());
                 }
             } catch (IllegalStateException exception) {
-                errors.add("Unable to geocode hotel address: " + hotel.address()
-                    + " (" + errorMessage(exception) + ")");
+                errors.add("Unable to geocode hotel address: " + hotel.address()+ " (" + errorMessage(exception) + ")");
             }
             if (hotelCoordinates == null) {
                 return new ActivitySelection(List.of(), errors);
@@ -82,8 +80,7 @@ public class ActivitySelector {
         Set<LocalDate> usedDates = new HashSet<>();
         double budgetUsed = 0;
         for (Activity activity : candidates) {
-            if (usedDates.contains(activity.date())
-                || activity.price() > remainingBudget - budgetUsed) {
+            if (usedDates.contains(activity.date()) || activity.price() > remainingBudget - budgetUsed) {
                 continue;
             }
 
@@ -101,6 +98,8 @@ public class ActivitySelector {
             usedDates.add(activity.date());
             budgetUsed += activity.price();
         }
+        selected.sort(Comparator.comparing(Activity::date));
+
         return new ActivitySelection(selected, errors);
     }
 
@@ -113,8 +112,7 @@ public class ActivitySelector {
         try {
             Coordinates activityCoordinates = geocodeAddress(activity.address());
             if (activityCoordinates == null) {
-                errors.add("Geocoding returned no coordinates for activity: "
-                    + activity.address());
+                errors.add("Geocoding returned no coordinates for activity: " + activity.address());
                 return false;
             }
             double distance = distanceService.calculateDistance(
@@ -122,33 +120,25 @@ public class ActivitySelector {
                 activityCoordinates
             );
             if (!Double.isFinite(distance) || distance < 0) {
-                errors.add("Distance service returned an invalid distance for activity: "
-                    + activity.address());
+                errors.add("Distance service returned an invalid distance for activity: " + activity.address());
                 return false;
             }
             return distance <= maximumDistanceKm;
         } catch (IllegalStateException exception) {
-            errors.add("Unable to determine distance for activity: "
-                + activity.address() + " (" + errorMessage(exception) + ")");
+            errors.add("Unable to determine distance for activity: " + activity.address() + " (" + errorMessage(exception) + ")");
             return false;
         }
     }
 
     private static String errorMessage(IllegalStateException exception) {
-        return exception.getMessage() == null
-            ? "Unknown service error"
-            : exception.getMessage();
+        return exception.getMessage() == null ? "Unknown service error" : exception.getMessage();
     }
 
     private Coordinates geocodeAddress(String address) {
-        return coordinatesByAddress.computeIfAbsent(
-            address,
-            geocodingService::geocode
-        );
+        return coordinatesByAddress.computeIfAbsent(address,geocodingService::geocode);
     }
 
     private static boolean sameCity(String first, String second) {
-        return first.strip().toLowerCase(Locale.ROOT)
-            .equals(second.strip().toLowerCase(Locale.ROOT));
+        return first.strip().toLowerCase(Locale.ROOT).equals(second.strip().toLowerCase(Locale.ROOT));
     }
 }

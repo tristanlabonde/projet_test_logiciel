@@ -90,11 +90,9 @@ class DefaultPackageRankerTest {
             returnDeparture.plusMinutes(returnMinutes)
         );
 
-        Journey outboundJourney =
-            new Journey(List.of(outboundTrip), policy);
+        Journey outboundJourney = new Journey(List.of(outboundTrip), policy);
 
-        Journey returnJourney =
-            new Journey(List.of(returnTrip), policy);
+        Journey returnJourney =new Journey(List.of(returnTrip), policy);
 
         Hotel hotel = new Hotel(
             "10 rue Victor Hugo",
@@ -122,14 +120,11 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.PRICE, priority
         );
 
-        TravelPackage first =
-            createPackage(70, 30, 120, 150, 80, 4);
+        TravelPackage first =createPackage(70, 30, 120, 150, 80, 4);
 
-        TravelPackage second =
-            createPackage(20, 90, 90, 90, 80, 4);
+        TravelPackage second = createPackage(20, 90, 90, 90, 80, 4);
 
-        TravelPackage third =
-            createPackage(100, 20, 60, 60, 80, 4);
+        TravelPackage third =createPackage(100, 20, 60, 60, 80, 4);
 
         assertEquals(
             List.of(first, second, third),
@@ -146,11 +141,9 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.PRICE, priority
         );
 
-        TravelPackage faster =
-            createPackage(70, 30, 60, 90, 80, 4);
+        TravelPackage faster = createPackage(70, 30, 60, 90, 80, 4);
 
-        TravelPackage slower =
-            createPackage(20, 80, 120, 120, 80, 4);
+        TravelPackage slower = createPackage(20, 80, 120, 120, 80, 4);
 
         assertEquals(
             List.of(faster, slower),
@@ -167,14 +160,11 @@ class DefaultPackageRankerTest {
             TransportSort.DURATION, HotelSort.PRICE, priority
         );
 
-        TravelPackage first =
-            createPackage(80, 80, 90, 30, 80, 4);
+        TravelPackage first = createPackage(80, 80, 90, 30, 80, 4);
 
-        TravelPackage second =
-            createPackage(60, 60, 30, 120, 80, 4);
+        TravelPackage second =createPackage(60, 60, 30, 120, 80, 4);
 
-        TravelPackage third =
-            createPackage(20, 20, 150, 20, 80, 4);
+        TravelPackage third =createPackage(20, 20, 150, 20, 80, 4);
 
         assertEquals(
             List.of(first, second, third),
@@ -191,11 +181,9 @@ class DefaultPackageRankerTest {
             TransportSort.DURATION, HotelSort.PRICE, priority
         );
 
-        TravelPackage cheaper =
-            createPackage(40, 60, 60, 120, 80, 4);
+        TravelPackage cheaper = createPackage(40, 60, 60, 120, 80, 4);
 
-        TravelPackage expensive =
-            createPackage(70, 50, 90, 90, 80, 4);
+        TravelPackage expensive = createPackage(70, 50, 90, 90, 80, 4);
 
         assertEquals(
             List.of(cheaper, expensive),
@@ -212,11 +200,9 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.PRICE, priority
         );
 
-        TravelPackage cheaper =
-            createPackage(50, 50, 120, 120, 60, 3);
+        TravelPackage cheaper = createPackage(50, 50, 120, 120, 60, 3);
 
-        TravelPackage expensive =
-            createPackage(50, 50, 120, 120, 80, 5);
+        TravelPackage expensive = createPackage(50, 50, 120, 120, 80, 5);
 
         assertEquals(
             List.of(cheaper, expensive),
@@ -233,11 +219,9 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.PRICE, priority
         );
 
-        TravelPackage betterNote =
-            createPackage(50, 50, 120, 120, 80, 5);
+        TravelPackage betterNote = createPackage(50, 50, 120, 120, 80, 5);
 
-        TravelPackage lowerNote =
-            createPackage(50, 50, 120, 120, 80, 3);
+        TravelPackage lowerNote = createPackage(50, 50, 120, 120, 80, 3);
 
         assertEquals(
             List.of(betterNote, lowerNote),
@@ -254,11 +238,9 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.NOTE, priority
         );
 
-        TravelPackage betterNote =
-            createPackage(50, 50, 120, 120, 100, 5);
+        TravelPackage betterNote = createPackage(50, 50, 120, 120, 100, 5);
 
-        TravelPackage lowerNote =
-            createPackage(50, 50, 120, 120, 60, 3);
+        TravelPackage lowerNote = createPackage(50, 50, 120, 120, 60, 3);
 
         assertEquals(
             List.of(betterNote, lowerNote),
@@ -275,11 +257,9 @@ class DefaultPackageRankerTest {
             TransportSort.PRICE, HotelSort.NOTE, priority
         );
 
-        TravelPackage cheaper =
-            createPackage(50, 50, 120, 120, 60, 4);
+        TravelPackage cheaper = createPackage(50, 50, 120, 120, 60, 4);
 
-        TravelPackage expensive =
-            createPackage(50, 50, 120, 120, 100, 4);
+        TravelPackage expensive = createPackage(50, 50, 120, 120, 100, 4);
 
         assertEquals(
             List.of(cheaper, expensive),
@@ -295,11 +275,9 @@ class DefaultPackageRankerTest {
             RankingPriority.TRANSPORT
         );
 
-        TravelPackage betterTransport =
-            createPackage(30, 40, 120, 120, 120, 2);
+        TravelPackage betterTransport = createPackage(30, 40, 120, 120, 120, 2);
 
-        TravelPackage betterHotel =
-            createPackage(50, 60, 60, 60, 60, 5);
+        TravelPackage betterHotel = createPackage(50, 60, 60, 60, 60, 5);
 
         assertEquals(
             List.of(betterTransport, betterHotel),
@@ -315,11 +293,9 @@ class DefaultPackageRankerTest {
             RankingPriority.HOTEL
         );
 
-        TravelPackage betterTransport =
-            createPackage(30, 40, 120, 120, 120, 2);
+        TravelPackage betterTransport = createPackage(30, 40, 120, 120, 120, 2);
 
-        TravelPackage betterHotel =
-            createPackage(50, 60, 60, 60, 60, 5);
+        TravelPackage betterHotel = createPackage(50, 60, 60, 60, 60, 5);
 
         assertEquals(
             List.of(betterHotel, betterTransport),
@@ -335,11 +311,9 @@ class DefaultPackageRankerTest {
             RankingPriority.TRANSPORT
         );
 
-        TravelPackage fasterTransport =
-            createPackage(50, 50, 60, 60, 100, 3);
+        TravelPackage fasterTransport = createPackage(50, 50, 60, 60, 100, 3);
 
-        TravelPackage betterHotel =
-            createPackage(50, 50, 120, 120, 60, 5);
+        TravelPackage betterHotel = createPackage(50, 50, 120, 120, 60, 5);
 
         assertEquals(
             List.of(fasterTransport, betterHotel),
@@ -355,11 +329,9 @@ class DefaultPackageRankerTest {
             RankingPriority.HOTEL
         );
 
-        TravelPackage cheaperHotel =
-            createPackage(80, 80, 120, 120, 60, 4);
+        TravelPackage cheaperHotel = createPackage(80, 80, 120, 120, 60, 4);
 
-        TravelPackage cheaperTransport =
-            createPackage(30, 30, 60, 60, 100, 4);
+        TravelPackage cheaperTransport = createPackage(30, 30, 60, 60, 100, 4);
 
         assertEquals(
             List.of(cheaperHotel, cheaperTransport),
@@ -386,8 +358,7 @@ class DefaultPackageRankerTest {
             RankingPriority.TRANSPORT
         );
 
-        TravelPackage travelPackage =
-            createPackage(50, 50, 120, 120, 80, 4);
+        TravelPackage travelPackage = createPackage(50, 50, 120, 120, 80, 4);
 
         assertEquals(
             List.of(travelPackage),
@@ -403,11 +374,9 @@ class DefaultPackageRankerTest {
             RankingPriority.TRANSPORT
         );
 
-        TravelPackage first =
-            createPackage(40, 60, 90, 150, 80, 4);
+        TravelPackage first = createPackage(40, 60, 90, 150, 80, 4);
 
-        TravelPackage second =
-            createPackage(60, 40, 150, 90, 80, 4);
+        TravelPackage second = createPackage(60, 40, 150, 90, 80, 4);
 
         List<TravelPackage> packages = List.of(second, first);
 
@@ -422,17 +391,13 @@ class DefaultPackageRankerTest {
             RankingPriority.TRANSPORT
         );
 
-        TravelPackage cheaper =
-            createPackage(30, 30, 120, 120, 80, 4);
+        TravelPackage cheaper = createPackage(30, 30, 120, 120, 80, 4);
 
-        TravelPackage expensive =
-            createPackage(50, 50, 120, 120, 80, 4);
+        TravelPackage expensive = createPackage(50, 50, 120, 120, 80, 4);
 
-        List<TravelPackage> packages =
-            new ArrayList<>(List.of(expensive, cheaper));
+        List<TravelPackage> packages = new ArrayList<>(List.of(expensive, cheaper));
 
-        List<TravelPackage> result =
-            ranker.sort(packages, criteria);
+        List<TravelPackage> result = ranker.sort(packages, criteria);
 
         assertEquals(List.of(expensive, cheaper), packages);
         assertEquals(List.of(cheaper, expensive), result);

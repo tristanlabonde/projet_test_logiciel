@@ -22,6 +22,9 @@
 | JsonHotelRepositoryTest | 14 | 32 |
 | JsonActivityRepositoryTest | 17 | 46 |
 | JsonTripRepositoryTest | 17 | 36 |
+| ActivitySelectorTest | 12 | 12 |
+| TripPlannerTest | 18 | 18 |
+| JourneyFinderTest | 3 | 3 |
 
 ## ActivityTest
 
@@ -331,3 +334,58 @@
 | `findAll_shouldReturnUnmodifiableList` | Tentative de modification de la liste retournée | UnsupportedOperationException |
 | `findAll_withTrailingTokens_shouldThrowException` | Données JSON supplémentaires après le tableau | IllegalStateException |
 | `findAll_withUpdatedJson_shouldReturnUpdatedTrips` | Modification des données retournées entre deux lectures | Nouvelles données retournées et deux lectures effectuées |
+
+## ActivitySelectorTest
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `constructor_rejectsNullDependencies` | Repository, GeocodingService ou DistanceService null | NullPointerException |
+| `select_rejectsNullCriteriaOrHotelBeforeReadingRepository` | Critères de recherche ou hôtel null | NullPointerException sans interaction avec les dépendances |
+| `select_filtersCategoryStayDatesAndRemainingBudget` | Activités de catégories différentes, hors période de séjour ou dépassant le budget restant | Seules les activités compatibles sont sélectionnées, sans appel aux services de géolocalisation |
+| `select_includesActivityAtMaximumDistanceAndReportsGeocodingFailure` | Activité à exactement 5 km, activité à 5.01 km et échec de géocodage | Activité à la distance maximale acceptée, autres activités exclues et erreur signalée |
+| `select_returnsNoActivitiesWhenHotelGeocodingFails` | Échec du géocodage de l'hôtel | Liste d'activités vide et erreur signalée |
+| `select_reportsMissingHotelCoordinatesWithoutTryingActivities` | Coordonnées de l'hôtel null | Liste vide et erreur signalée, sans géocoder les activités |
+| `select_usesFallbackWhenHotelGeocodingExceptionHasNoMessage` | Exception de géocodage sans message | Message d'erreur par défaut : Unknown service error |
+| `select_reportsMissingActivityCoordinatesAndContinues` | Coordonnées null pour une activité | Activité concernée exclue, erreur signalée et poursuite de la sélection |
+| `select_reportsDistanceServiceFailureAndContinues` | Exception lors du calcul de distance d'une activité | Activité concernée exclue, erreur signalée et poursuite de la sélection |
+| `select_reportsNonFiniteOrNegativeDistances` | Distances invalides : NaN, +Infinity, -1.0 | Activités exclues et trois erreurs signalées |
+| `select_rejectsNegativeOrNonFiniteBudget` | Budget restant : -1, NaN, +Infinity | IllegalArgumentException |
+| `select_propagatesActivityRepositoryFailure` | Exception lors de la récupération des activités | Propagation de l'exception d'origine sans appel aux services de géolocalisation |
+| `select_acceptsFreeActivityWithZeroRemainingBudget` | Budget restant de 0 € et activité gratuite | Activité sélectionnée sans erreur |
+| `select_excludesActivitiesFromOtherCities` | Activité située dans une autre ville et activité compatible malgré les différences de casse et d'espaces | Seule l'activité de la ville de l'hôtel est sélectionnée |
+| `select_doesNotExceedCumulativeBudget` | Deux activités à 30 € chacune pour un budget de 50 € | Une seule activité sélectionnée et budget respecté |
+| `select_acceptsZeroDistance` | Distance entre l'hôtel et l'activité égale à 0 km | Activité sélectionnée sans erreur |
+| `select_excludesActivitiesBeforeStay` | Activité antérieure au début du séjour | Seule l'activité située pendant le séjour est sélectionnée |
+| `select_keepsOnlyCheapestActivityPerDay` | Deux activités de prix différents le même jour et une activité le lendemain | Sélection de l'activité la moins chère du premier jour et de celle du lendemain |
+| `select_returnsActivitiesInChronologicalOrder` | Deux activités dont l'ordre croissant des prix est inverse à l'ordre chronologique | Les activités sélectionnées sont retournées dans l'ordre chronologique |
+
+## TripPlannerTest
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `constructor_rejectsNullDependencies` | JourneyFinder, HotelFinder, ActivitySelector ou PackageRanker null | NullPointerException |
+| `search_rejectsNullCriteria` | Critères de recherche null | NullPointerException sans interaction avec les dépendances |
+| `search_buildsAndRanksPackagesWithinTotalBudget` | Trajets, hôtel et activité compatibles avec un budget de 300 € | Création d'un forfait à 300 € et appel au service de classement |
+| `search_returnsNoOutboundWhenNoOutboundJourneyExists` | Aucun itinéraire aller disponible | Liste vide et raison NO_OUTBOUND |
+| `search_returnsNoReturnWhenNoReturnJourneyExists` | Aucun itinéraire retour disponible | Raison NO_RETURN |
+| `search_reportsUnavailableJourneyData` | Exception lors de la recherche des trajets aller | Raison DATA_UNAVAILABLE et erreur signalée |
+| `search_usesFallbackMessageWhenJourneyFailureHasNoMessage` | Exception de recherche des trajets sans message | Raison DATA_UNAVAILABLE et message d'erreur par défaut |
+| `search_reportsUnavailableReturnData` | Exception lors de la recherche des trajets retour | Raison DATA_UNAVAILABLE et erreur signalée |
+| `search_reportsUnavailableHotelData` | Exception lors de la recherche des hôtels | Raison DATA_UNAVAILABLE et erreur signalée |
+| `search_returnsNoHotelWhenNoMatchingHotelsExist` | Aucun hôtel compatible | Raison NO_HOTEL |
+| `search_keepsPackageAndReportsActivitySelectorFailure` | Exception lors de la sélection des activités | Forfait conservé sans activité et erreur signalée |
+| `search_usesFallbackMessageWhenActivityFailureHasNoMessage` | Exception de sélection des activités sans message | Forfait conservé et message d'erreur par défaut |
+| `search_usesFallbackMessageWhenActivityFailureMessageIsBlank` | Exception de sélection des activités avec un message blanc | Forfait conservé et message d'erreur par défaut |
+| `search_reportsErrorsReturnedWithActivitySelection` | Erreurs retournées dans ActivitySelection | Forfait conservé et erreurs transmises dans SearchResult |
+| `search_rejectsAnActivitySelectionThatExceedsRemainingBudget` | Activité à 21 € pour un budget restant de 20 € | IllegalStateException sans appel au service de classement |
+| `search_propagatesRankingFailure` | Exception lors du classement des forfaits | Propagation de l'IllegalArgumentException |
+| `search_returnsOverBudgetWhenNoCombinationFits` | Coût minimal du transport et de l'hôtel supérieur au budget | Liste vide et raison OVER_BUDGET |
+| `search_usesBothTransportModesWhenNoPreferenceIsSet` | Absence de préférence de transport | Recherche des trajets aller en TRAIN et AVION |
+
+## JourneyFinderTest
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `find_returnsDirectAndValidIndirectJourneysForRequestedDateAndMode` | Trajets directs et indirects, correspondance de 30 minutes, correspondance insuffisante de 20 minutes, transport incorrect et date incorrecte | Seuls les deux itinéraires compatibles sont retournés, avec leurs trajets dans le bon ordre |
+| `find_doesNotAllowCityCycles` | Trajet direct valide et itinéraire cyclique Bordeaux → Tours → Bordeaux → Paris respectant les horaires et les correspondances | Seul le trajet direct est retourné |
+| `find_rejectsInvalidArguments` | Villes de départ et d'arrivée identiques malgré la casse et les espaces, ou date null | IllegalArgumentException ou NullPointerException, sans interaction avec TripRepository |

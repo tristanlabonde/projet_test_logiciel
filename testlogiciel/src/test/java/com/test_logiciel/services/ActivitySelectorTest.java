@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class ActivitySelectorTest {
@@ -276,6 +277,240 @@ class ActivitySelectorTest {
             maxDistance,
             RankingPriority.TRANSPORT
         ));
+    }
+
+    @Test
+    void select_acceptsFreeActivityWithZeroRemainingBudget() {
+        Activity free = activity(
+            "Free museum",
+            request.startDate(),
+            ActivityCategories.EXPOSITION,
+            0
+        );
+
+        when(repository.findByCity("Paris")).thenReturn(List.of(free));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 0
+        );
+
+        assertEquals(List.of(free), result.activities());
+        assertTrue(result.errors().isEmpty());
+    }
+
+    @Test
+    void select_excludesActivitiesFromOtherCities() {
+        Activity wrongCity = new Activity(
+            "Museum in Lyon",
+            request.startDate(),
+            ActivityCategories.EXPOSITION,
+            10,
+            "Lyon"
+        );
+
+        Activity valid = new Activity(
+            "Museum in Paris",
+            request.startDate().plusDays(1),
+            ActivityCategories.EXPOSITION,
+            10,
+            " pArIs "
+        );
+
+        when(repository.findByCity("Paris")).thenReturn(List.of(wrongCity, valid));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 20
+        );
+
+        assertEquals(List.of(valid), result.activities());
+        assertTrue(result.errors().isEmpty());
+    }
+
+    @Test
+    void select_doesNotExceedCumulativeBudget() {
+        Activity first = activity(
+            "First activity",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            30
+        );
+
+        Activity second = activity(
+            "Second activity",
+            request.startDate().plusDays(1),
+            ActivityCategories.EXPOSITION,
+            30
+        );
+
+        when(repository.findByCity("Paris")).thenReturn(List.of(first, second));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 50
+        );
+
+        assertEquals(1, result.activities().size());
+
+        assertTrue(
+            List.of(first, second).contains(result.activities().get(0))
+        );
+
+        assertTrue(
+            result.activities().stream()
+                .mapToDouble(Activity::price)
+                .sum() <= 50
+        );
+    }
+
+    @Test
+    void select_acceptsZeroDistance() {
+        Activity nearby = activity(
+            "Nearby activity",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            10
+        );
+
+        Coordinates coordinates = new Coordinates(48.85, 2.35);
+
+        when(repository.findByCity("Paris")).thenReturn(List.of(nearby));
+
+        when(geocodingService.geocode(hotel.address())).thenReturn(coordinates);
+
+        when(geocodingService.geocode(nearby.address())).thenReturn(coordinates);
+
+        when(distanceService.calculateDistance(coordinates, coordinates)).thenReturn(0.0);
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), 0.0), hotel, 20
+        );
+
+        assertEquals(List.of(nearby), result.activities());
+        assertTrue(result.errors().isEmpty());
+    }
+
+    @Test
+    void select_excludesActivitiesBeforeStay() {
+        Activity before = activity(
+            "Before stay",
+            request.startDate().minusDays(1),
+            ActivityCategories.SPORT,
+            10
+        );
+
+        Activity valid = activity(
+            "During stay",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            10
+        );
+
+        when(repository.findByCity("Paris"))
+            .thenReturn(List.of(before, valid));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 50
+        );
+
+        assertEquals(List.of(valid), result.activities());
+    }
+
+    @Test
+    void select_keepsOnlyCheapestActivityPerDay() {
+        Activity expensive = activity(
+            "Expensive activity",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            30
+        );
+
+        Activity cheaper = activity(
+            "Cheap activity",
+            request.startDate(),
+            ActivityCategories.EXPOSITION,
+            10
+        );
+
+        Activity nextDay = activity(
+            "Next day activity",
+            request.startDate().plusDays(1),
+            ActivityCategories.MUSIQUE,
+            20
+        );
+
+        when(repository.findByCity("Paris")).thenReturn(List.of(expensive, cheaper, nextDay));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 100
+        );
+
+        assertEquals(List.of(cheaper, nextDay), result.activities());
+    }
+
+    @Test
+    void select_maximizesNumberOfActivitiesWithinRemainingBudget() {
+        request = new TripRequest(
+            "Bordeaux", "Paris", LocalDate.of(2027, 3, 15), 3, 500.0
+        );
+
+        Activity expensive = activity(
+            "Activity 1",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            60.0
+        );
+
+        Activity cheaper1 = activity(
+            "Activity 2",
+            request.startDate().plusDays(1),
+            ActivityCategories.SPORT,
+            30.0
+        );
+
+        Activity cheaper2 = activity(
+            "Activity 3",
+            request.startDate().plusDays(2),
+            ActivityCategories.SPORT,
+            30.0
+        );
+
+        when(repository.findByCity("Paris"))
+            .thenReturn(List.of(expensive, cheaper1, cheaper2));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null),
+            hotel,
+            60.0
+        );
+
+        assertEquals(2, result.activities().size());
+        assertTrue(result.activities().containsAll(List.of(cheaper1, cheaper2)));
+        assertTrue(result.errors().isEmpty());
+    }
+
+    @Test
+    void select_returnsActivitiesInChronologicalOrder() {
+        Activity firstDay = activity(
+            "First day activity",
+            request.startDate(),
+            ActivityCategories.SPORT,
+            40.0
+        );
+
+        Activity secondDay = activity(
+            "Second day activity",
+            request.startDate().plusDays(1),
+            ActivityCategories.EXPOSITION,
+            10.0
+        );
+
+        when(repository.findByCity("Paris"))
+            .thenReturn(List.of(firstDay, secondDay));
+
+        ActivitySelection result = selector.select(
+            criteria(Set.of(), null), hotel, 50.0
+        );
+
+        assertEquals(List.of(firstDay, secondDay), result.activities());
     }
 
     private static Activity activity(
