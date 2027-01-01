@@ -1,4 +1,4 @@
-# Tests unitaires des modèles métier
+# Tests unitaires
 
 ## Récapitulatif
 
@@ -394,7 +394,7 @@
 | `find_doesNotAllowCityCycles` | Trajet direct valide et itinéraire cyclique Bordeaux → Tours → Bordeaux → Paris respectant les horaires et les correspondances | Seul le trajet direct est retourné |
 | `find_rejectsInvalidArguments` | Villes de départ et d'arrivée identiques malgré la casse et les espaces, ou date null | IllegalArgumentException ou NullPointerException, sans interaction avec TripRepository |
 
-## Tests d'intégration
+# Tests d'intégration
 
 Contrairement aux tests unitaires ci-dessus, les tests d'intégration vérifient
 la collaboration de plusieurs composants réels, sans mocks pour remplacer les
@@ -420,3 +420,44 @@ possible lorsque plusieurs activités sont candidates aux mêmes dates.
 et indépendant d'une clé ou d'une connexion externe, le service de géocodage
 appelle un petit serveur HTTP local qui fournit des coordonnées de test.
 La suite comprend ainsi 15 tests d'intégration répartis dans trois classes.
+
+Les tests d'intégration vérifient la collaboration entre les composants réels de l'application à partir de fichiers JSON dédiés. Le service externe de géocodage est simulé par un serveur HTTP local afin de garantir la reproductibilité des tests.
+
+## TripPlannerIT
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `search_buildsPackageFromJsonData` | Recherche complète à partir de fichiers JSON valides | Création d'un forfait de trois nuits avec les transports, l'hôtel et deux activités pour un prix total de 380 € |
+| `search_reportsNoReturnWhenFixtureHasNoJourneyOnReturnDate` | Aucun trajet retour disponible à la date demandée | Liste vide, raison NO_RETURN |
+| `search_reportsOverBudgetWhenNoPackageFits` | Budget maximal de 329 € alors que le forfait sans activité coûte 330 € | Liste vide, raison OVER_BUDGET |
+| `search_reportsNoHotelWhenMinimumRatingExcludesFixtureHotel` | Note minimale de 5 excluant les hôtels disponibles | Liste vide, raison NO_HOTEL |
+| `search_reportsNoOutboundWhenNoRouteStartsInRequestedCity` | Aucun trajet disponible depuis la ville de départ demandée | Liste vide, raison NO_OUTBOUND |
+| `search_reportsUnavailableWhenTripJsonIsMalformed` | Fichier JSON des transports malformé | Liste vide, raison DATA_UNAVAILABLE et signalement de l'erreur |
+| `search_selectsOnlyActivitiesMatchingRequestedCategory` | Préférence utilisateur limitée à la catégorie MUSIQUE | Sélection d'une seule activité de catégorie MUSIQUE et forfait à 360 € |
+| `searchKeepsCheapestActivityWithinRemainingPackageBudget` | Budget restant insuffisant pour sélectionner toutes les activités | Sélection de l'activité la moins chère et forfait à 350 € |
+| `searchKeepsPackageWhenActivityJsonCannotBeRead` | Fichier JSON des activités malformé, transports et hôtel disponibles | Conservation du forfait sans activité pour un prix de 330 € et signalement de l'erreur |
+| `searchRanksPackagesByHotelPriceWhenTransportIsEqual` | Deux forfaits avec les mêmes transports mais des hôtels de prix différents | Classement du forfait avec l'hôtel le moins cher en premier |
+| `searchUsesHotelRatingAsSecondarySortWhenPricesTie` | Deux hôtels de même prix mais de notes différentes | Classement de l'hôtel noté 4,8 avant celui noté 4,2 |
+| `searchUsesBothTransportModesWhenNoPreferenceIsProvided` | Absence de préférence de transport avec des trajets en train et en avion disponibles | Création des quatre combinaisons TRAIN/TRAIN, TRAIN/AVION, AVION/TRAIN et AVION/AVION |
+| `search_acceptsMinimumConnectionAndRejectsShorterConnection` | Plusieurs correspondances à Rouen dont certaines ne respectent pas le temps minimal | Seul le voyage avec une correspondance valide de 30 minutes est retenu |
+
+## ActivitySelectorIT
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `selectsMaximumActivitiesForDistinctDatesFromSeveralOptions` | Lecture d'activités depuis un fichier JSON proposant plusieurs alternatives, avec un budget restant de 50 € | Sélection maximale de deux activités à des dates distinctes pour un coût total de 45 €, sans erreur |
+
+## GeocodingDistanceIT
+
+| Méthode de test | Cas testé | Résultat attendu |
+|---|---|---|
+| `filtersActivitiesUsingGeocodingAndCalculatedDistance` | Géocodage des adresses via un serveur HTTP local, calcul réel des distances avec Haversine et distance maximale de 5 km | Seule l'activité située dans le rayon autorisé est retenue, sans erreur |
+
+## Récapitulatif des tests d'intégration
+
+| Classe de test | Nombre de méthodes | Nombre de cas de test |
+|---|---:|---:|
+| TripPlannerIT | 13 | 13 |
+| ActivitySelectorIT | 1 | 1 |
+| GeocodingDistanceIT | 1 | 1 |
+| **Total** | **15** | **15** |
