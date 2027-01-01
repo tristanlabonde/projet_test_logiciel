@@ -1,23 +1,51 @@
 [
     {
-        "address": "10 rue de Rivoli",
+        "address": "Champ de Mars, Paris, France",
+        "city": "Paris",
+        "date": "2027-03-15",
+        "activityCategorie": "SPORT",
+        "price": 60.0
+    },
+    {
+        "address": "99 rue de Rivoli, Paris, France",
         "city": "Paris",
         "date": "2027-03-16",
         "activityCategorie": "EXPOSITION",
-        "price": 20.0
+        "price": 30.0
     },
     {
-        "address": "20 rue Victor Hugo",
+        "address": "Place du Châtelet, Paris, France",
+        "city": "Paris",
+        "date": "2027-03-16",
+        "activityCategorie": "MUSIQUE",
+        "price": 40.0
+    },
+    {
+        "address": "Place de la République, Paris, France",
         "city": "Paris",
         "date": "2027-03-17",
         "activityCategorie": "MUSIQUE",
         "price": 30.0
     },
     {
-        "address": "15 rue Sainte-Catherine",
-        "city": "Bordeaux",
-        "date": "2027-03-16",
+        "address": "Jardin des Tuileries, Paris, France",
+        "city": "Paris",
+        "date": "2027-03-18",
         "activityCategorie": "SPORT",
+        "price": 0.0
+    },
+    {
+        "address": "Jardin du Luxembourg, Paris, France",
+        "city": "Paris",
+        "date": "2027-03-14",
+        "activityCategorie": "SPORT",
+        "price": 0.0
+    },
+    {
+        "address": "Place Bellecour, Lyon, France",
+        "city": "Lyon",
+        "date": "2027-03-16",
+        "activityCategorie": "EXPOSITION",
         "price": 0.0
     }
 ]

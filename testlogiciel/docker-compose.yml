@@ -2,6 +2,8 @@ services:
   tests:
     image: maven:3.9-eclipse-temurin-21
     working_dir: /app
+    environment:
+      GEOCODE_MAPS_API_KEY: ${GEOCODE_MAPS_API_KEY:-}
     volumes:
       - .:/app
       - maven-cache:/root/.m2

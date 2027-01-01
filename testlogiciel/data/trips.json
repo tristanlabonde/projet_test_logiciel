@@ -1,26 +1,66 @@
 [
     {
-        "startCity": "Angers",
-        "endCity": "Rouen",
+        "startCity": "Bordeaux",
+        "endCity": "Paris",
         "transport": "TRAIN",
-        "price": 30.0,
+        "price": 100.0,
         "departureDateTime": "2027-03-15T08:00:00",
         "arrivalDateTime": "2027-03-15T10:00:00"
     },
     {
-        "startCity": "Rouen",
+        "startCity": "Bordeaux",
+        "endCity": "Tours",
+        "transport": "TRAIN",
+        "price": 30.0,
+        "departureDateTime": "2027-03-15T07:00:00",
+        "arrivalDateTime": "2027-03-15T09:00:00"
+    },
+    {
+        "startCity": "Tours",
         "endCity": "Paris",
         "transport": "TRAIN",
-        "price": 40.0,
-        "departureDateTime": "2027-03-15T10:30:00",
-        "arrivalDateTime": "2027-03-15T12:00:00"
+        "price": 50.0,
+        "departureDateTime": "2027-03-15T09:45:00",
+        "arrivalDateTime": "2027-03-15T11:15:00"
+    },
+    {
+        "startCity": "Tours",
+        "endCity": "Paris",
+        "transport": "TRAIN",
+        "price": 10.0,
+        "departureDateTime": "2027-03-15T09:20:00",
+        "arrivalDateTime": "2027-03-15T10:50:00"
+    },
+    {
+        "startCity": "Bordeaux",
+        "endCity": "Paris",
+        "transport": "AVION",
+        "price": 90.0,
+        "departureDateTime": "2027-03-15T08:30:00",
+        "arrivalDateTime": "2027-03-15T09:45:00"
+    },
+    {
+        "startCity": "Paris",
+        "endCity": "Bordeaux",
+        "transport": "TRAIN",
+        "price": 80.0,
+        "departureDateTime": "2027-03-18T17:00:00",
+        "arrivalDateTime": "2027-03-18T19:30:00"
     },
     {
         "startCity": "Paris",
         "endCity": "Bordeaux",
         "transport": "AVION",
-        "price": 70.0,
-        "departureDateTime": "2027-03-15T14:00:00",
-        "arrivalDateTime": "2027-03-15T15:00:00"
+        "price": 110.0,
+        "departureDateTime": "2027-03-18T18:00:00",
+        "arrivalDateTime": "2027-03-18T19:20:00"
+    },
+    {
+        "startCity": "Bordeaux",
+        "endCity": "Paris",
+        "transport": "TRAIN",
+        "price": 10.0,
+        "departureDateTime": "2027-03-16T08:00:00",
+        "arrivalDateTime": "2027-03-16T10:00:00"
     }
 ]
