@@ -13,6 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class TripPlannerTest {
@@ -340,6 +343,201 @@ class TripPlannerTest {
         assertEquals(EmptyReason.NO_OUTBOUND, result.emptyReason());
         verify(journeyFinder).find("Bordeaux", "Paris", startDate, Transports.TRAIN);
         verify(journeyFinder).find("Bordeaux", "Paris", startDate, Transports.AVION);
+    }
+
+    @Test
+    void search_withoutTransportPreference_shouldAllowMixedTransports() {
+        SearchCriteria noPreference = criteria(criteria.request(), null);
+
+        Journey flightReturn = new Journey(
+            List.of(new Trip(
+                "Paris", "Bordeaux", Transports.AVION, 80,
+                startDate.plusDays(2).atTime(8, 0),
+                startDate.plusDays(2).atTime(10, 0)
+            )),
+            city -> Duration.ZERO
+        );
+
+        when(journeyFinder.find("Bordeaux", "Paris", startDate, Transports.TRAIN))
+            .thenReturn(List.of(outbound));
+
+        when(journeyFinder.find("Bordeaux", "Paris", startDate, Transports.AVION))
+            .thenReturn(List.of());
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.TRAIN))
+            .thenReturn(List.of());
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.AVION))
+            .thenReturn(List.of(flightReturn));
+
+        when(hotelFinder.find(noPreference))
+            .thenReturn(List.of(hotel));
+
+        when(activitySelector.select(noPreference, hotel, 20))
+            .thenReturn(new ActivitySelection(List.of(), List.of()));
+
+        when(packageRanker.sort(any(), eq(noPreference)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SearchResult result = planner.search(noPreference);
+
+        assertEquals(1, result.packages().size());
+
+        TravelPackage travelPackage = result.packages().get(0);
+
+        assertEquals(outbound, travelPackage.outboundJourney());
+        assertEquals(flightReturn, travelPackage.returnJourney());
+        assertNull(result.emptyReason());
+        assertTrue(result.errors().isEmpty());
+    }
+
+    @Test
+    void search_withTrainPreference_shouldRejectFlightReturn() {
+        Journey flightReturn = new Journey(
+            List.of(new Trip(
+                "Paris", "Bordeaux", Transports.AVION, 80,
+                startDate.plusDays(2).atTime(8, 0),
+                startDate.plusDays(2).atTime(10, 0)
+            )),
+            city -> Duration.ZERO
+        );
+
+        when(journeyFinder.find("Bordeaux", "Paris", startDate, Transports.TRAIN))
+            .thenReturn(List.of(outbound));
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.TRAIN))
+            .thenReturn(List.of());
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.AVION))
+            .thenReturn(List.of(flightReturn));
+
+        SearchResult result = planner.search(criteria);
+
+        assertTrue(result.packages().isEmpty());
+        assertEquals(EmptyReason.NO_RETURN, result.emptyReason());
+
+        verify(journeyFinder, never())
+            .find(anyString(), anyString(), any(), eq(Transports.AVION));
+
+        verifyNoInteractions(hotelFinder, activitySelector, packageRanker);
+    }
+
+    @Test
+    void search_withMultipleCompatibleOptions_shouldReturnAllCombinations() {
+        ConnectionTimePolicy policy = city -> Duration.ZERO;
+
+        Journey secondOutbound = new Journey(
+            List.of(trip("Bordeaux", "Paris", startDate, 90)),
+            policy
+        );
+
+        Journey secondReturn = new Journey(
+            List.of(trip("Paris", "Bordeaux", startDate.plusDays(2), 65)),
+            policy
+        );
+
+        Hotel secondHotel = new Hotel(
+            "Second hotel address", "Paris", 3, 40
+        );
+
+        when(journeyFinder.find("Bordeaux", "Paris", startDate, Transports.TRAIN))
+            .thenReturn(List.of(outbound, secondOutbound));
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.TRAIN))
+            .thenReturn(List.of(returning, secondReturn));
+
+        when(hotelFinder.find(criteria))
+            .thenReturn(List.of(hotel, secondHotel));
+
+        when(activitySelector.select(eq(criteria), any(Hotel.class), anyDouble()))
+            .thenReturn(new ActivitySelection(List.of(), List.of()));
+
+        when(packageRanker.sort(any(), eq(criteria)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SearchResult result = planner.search(criteria);
+
+        Set<TravelPackage> expected = Set.of(
+            new TravelPackage(outbound, returning, hotel, 2, List.of()),
+            new TravelPackage(outbound, returning, secondHotel, 2, List.of()),
+
+            new TravelPackage(outbound, secondReturn, hotel, 2, List.of()),
+            new TravelPackage(outbound, secondReturn, secondHotel, 2, List.of()),
+
+            new TravelPackage(secondOutbound, returning, hotel, 2, List.of()),
+            new TravelPackage(secondOutbound, returning, secondHotel, 2, List.of()),
+
+            new TravelPackage(secondOutbound, secondReturn, hotel, 2, List.of()),
+            new TravelPackage(secondOutbound, secondReturn, secondHotel, 2, List.of())
+        );
+
+        assertEquals(8, result.packages().size());
+        assertEquals(expected, Set.copyOf(result.packages()));
+        assertNull(result.emptyReason());
+        assertTrue(result.errors().isEmpty());
+
+        verify(activitySelector, times(8))
+            .select(eq(criteria), any(Hotel.class), anyDouble());
+
+        verify(activitySelector).select(criteria, hotel, 20);
+        verify(activitySelector).select(criteria, hotel, 35);
+        verify(activitySelector).select(criteria, hotel, 30);
+        verify(activitySelector).select(criteria, hotel, 45);
+
+        verify(activitySelector).select(criteria, secondHotel, 40);
+        verify(activitySelector).select(criteria, secondHotel, 55);
+        verify(activitySelector).select(criteria, secondHotel, 50);
+        verify(activitySelector).select(criteria, secondHotel, 65);
+    }
+
+    @Test
+    void search_withMixedBudgetOptions_shouldReturnOnlyAffordablePackages() {
+        Hotel exactBudgetHotel = new Hotel(
+            "Exact budget hotel", "Paris", 4, 60
+        );
+
+        Hotel expensiveHotel = new Hotel(
+            "Expensive hotel", "Paris", 5, 61
+        );
+
+        when(journeyFinder.find("Bordeaux", "Paris", startDate, Transports.TRAIN))
+            .thenReturn(List.of(outbound));
+
+        when(journeyFinder.find("Paris", "Bordeaux", startDate.plusDays(2), Transports.TRAIN))
+            .thenReturn(List.of(returning));
+
+        when(hotelFinder.find(criteria))
+            .thenReturn(List.of(hotel, exactBudgetHotel, expensiveHotel));
+
+        when(activitySelector.select(criteria, hotel, 20))
+            .thenReturn(new ActivitySelection(List.of(), List.of()));
+
+        when(activitySelector.select(criteria, exactBudgetHotel, 0))
+            .thenReturn(new ActivitySelection(List.of(), List.of()));
+
+        when(packageRanker.sort(any(), eq(criteria)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SearchResult result = planner.search(criteria);
+
+        assertEquals(2, result.packages().size());
+
+        assertEquals(
+            Set.of(
+                new TravelPackage(outbound, returning, hotel, 2, List.of()),
+                new TravelPackage(outbound, returning, exactBudgetHotel, 2, List.of())
+            ),
+            Set.copyOf(result.packages())
+        );
+
+        assertTrue(result.packages().stream()
+            .allMatch(travelPackage -> travelPackage.totalPrice() <= 300));
+
+        assertNull(result.emptyReason());
+        assertTrue(result.errors().isEmpty());
+
+        verify(activitySelector, never())
+            .select(eq(criteria), eq(expensiveHotel), anyDouble());
     }
 
     private static SearchCriteria criteria(TripRequest request, Transports transport) {

@@ -381,6 +381,10 @@
 | `search_propagatesRankingFailure` | Exception lors du classement des forfaits | Propagation de l'IllegalArgumentException |
 | `search_returnsOverBudgetWhenNoCombinationFits` | Coût minimal du transport et de l'hôtel supérieur au budget | Liste vide et raison OVER_BUDGET |
 | `search_usesBothTransportModesWhenNoPreferenceIsSet` | Absence de préférence de transport | Recherche des trajets aller en TRAIN et AVION |
+| `search_withoutTransportPreference_shouldAllowMixedTransports` | Aller en train et retour en avion sans préférence de transport | Création d'un forfait utilisant deux modes de transport différents |
+| `search_withTrainPreference_shouldRejectFlightReturn` | Préférence TRAIN, aucun retour en train mais un retour en avion disponible | Aucun forfait, raison NO_RETURN et aucune recherche de trajet en avion |
+| `search_withMultipleCompatibleOptions_shouldReturnAllCombinations` | Deux allers, deux retours et deux hôtels compatibles avec le budget | Création de huit forfaits distincts et calcul correct du budget restant pour chaque sélection d'activités |
+| `search_withMixedBudgetOptions_shouldReturnOnlyAffordablePackages` | Trois combinaisons coûtant 280 €, 300 € et 302 € pour un budget de 300 € | Seuls les deux forfaits respectant le budget sont retournés |
 
 ## JourneyFinderTest
 
