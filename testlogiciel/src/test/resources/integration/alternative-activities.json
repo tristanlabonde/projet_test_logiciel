@@ -1,0 +1,30 @@
+[
+  {
+    "address": "Musée à petit prix",
+    "city": "Paris",
+    "date": "2027-03-16",
+    "activityCategorie": "EXPOSITION",
+    "price": 20.0
+  },
+  {
+    "address": "Exposition alternative",
+    "city": "Paris",
+    "date": "2027-03-16",
+    "activityCategorie": "SPORT",
+    "price": 35.0
+  },
+  {
+    "address": "Concert à petit prix",
+    "city": "Paris",
+    "date": "2027-03-17",
+    "activityCategorie": "MUSIQUE",
+    "price": 25.0
+  },
+  {
+    "address": "Concert alternatif",
+    "city": "Paris",
+    "date": "2027-03-17",
+    "activityCategorie": "EXPOSITION",
+    "price": 40.0
+  }
+]

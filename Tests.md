@@ -408,4 +408,15 @@ aucun forfait ne peut être créé (trajet aller ou retour absent, budget
 insuffisant, note d'hôtel trop exigeante ou données JSON invalides), le filtrage
 des activités par catégorie et budget, la recherche sans préférence de
 transport, ainsi que les correspondances valides et trop courtes.
-La classe `TripPlannerIT` contient actuellement 11 scénarios d'intégration.
+`TripPlannerIT` contient 13 scénarios, dont la vérification des quatre
+combinaisons aller-retour TRAIN/AVION et du critère secondaire de classement
+des hôtels. Un scénario vérifie aussi qu'une erreur de lecture des activités
+est signalée sans supprimer un forfait déjà possible.
+
+`ActivitySelectorIT` vérifie que le sélecteur choisit le maximum d'activités
+possible lorsque plusieurs activités sont candidates aux mêmes dates.
+`GeocodingDistanceIT` vérifie le filtrage par distance avec les vrais
+`GeocodeMapsService` et `HaversineService`. Pour rendre ce test reproductible
+et indépendant d'une clé ou d'une connexion externe, le service de géocodage
+appelle un petit serveur HTTP local qui fournit des coordonnées de test.
+La suite comprend ainsi 15 tests d'intégration répartis dans trois classes.

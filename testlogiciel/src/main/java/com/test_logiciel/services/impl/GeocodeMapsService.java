@@ -13,11 +13,16 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Objects;
 
 public class GeocodeMapsService implements GeocodingService {
 
+    private static final URI DEFAULT_SEARCH_ENDPOINT =
+        URI.create("https://geocode.maps.co/search");
+
     private final String apiKey;
     private final HttpClient httpClient;
+    private final URI searchEndpoint;
     private final ObjectMapper objectMapper;
 
     private long lastRequestTime = 0;
@@ -25,12 +30,21 @@ public class GeocodeMapsService implements GeocodingService {
 
     
     public GeocodeMapsService(String apiKey) {
-        this(apiKey, HttpClient.newHttpClient());
+        this(apiKey, HttpClient.newHttpClient(), DEFAULT_SEARCH_ENDPOINT);
     }
 
     public GeocodeMapsService(String apiKey, HttpClient httpClient) {
+        this(apiKey, httpClient, DEFAULT_SEARCH_ENDPOINT);
+    }
+
+    public GeocodeMapsService(
+        String apiKey,
+        HttpClient httpClient,
+        URI searchEndpoint
+    ) {
         this.apiKey = apiKey;
         this.httpClient = httpClient;
+        this.searchEndpoint = Objects.requireNonNull(searchEndpoint);
         this.objectMapper = new ObjectMapper();
     }
     
@@ -47,7 +61,8 @@ public class GeocodeMapsService implements GeocodingService {
 
             lastRequestTime = System.currentTimeMillis();
 
-            String url = "https://geocode.maps.co/search?q="
+            String separator = searchEndpoint.getRawQuery() == null ? "?" : "&";
+            String url = searchEndpoint + separator + "q="
                     + URLEncoder.encode(postalAddress, StandardCharsets.UTF_8)
                     + "&api_key="
                     + URLEncoder.encode(apiKey.trim(), StandardCharsets.UTF_8);

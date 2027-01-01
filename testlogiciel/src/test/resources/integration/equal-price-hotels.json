@@ -1,0 +1,14 @@
+[
+  {
+    "address": "Hotel note 4.2",
+    "city": "Paris",
+    "note": 4.2,
+    "pricePerNight": 50.0
+  },
+  {
+    "address": "Hotel note 4.8",
+    "city": "Paris",
+    "note": 4.8,
+    "pricePerNight": 50.0
+  }
+]
