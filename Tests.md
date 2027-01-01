@@ -393,3 +393,19 @@
 | `find_returnsDirectAndValidIndirectJourneysForRequestedDateAndMode` | Trajets directs et indirects, correspondance de 30 minutes, correspondance insuffisante de 20 minutes, transport incorrect et date incorrecte | Seuls les deux itinéraires compatibles sont retournés, avec leurs trajets dans le bon ordre |
 | `find_doesNotAllowCityCycles` | Trajet direct valide et itinéraire cyclique Bordeaux → Tours → Bordeaux → Paris respectant les horaires et les correspondances | Seul le trajet direct est retourné |
 | `find_rejectsInvalidArguments` | Villes de départ et d'arrivée identiques malgré la casse et les espaces, ou date null | IllegalArgumentException ou NullPointerException, sans interaction avec TripRepository |
+
+## Tests d'intégration
+
+Contrairement aux tests unitaires ci-dessus, les tests d'intégration vérifient
+la collaboration de plusieurs composants réels, sans mocks pour remplacer les
+services métier. La classe `TripPlannerIT` assemble les dépôts JSON, les
+chercheurs de trajets et d'hôtels, le sélecteur d'activités et le planificateur
+de forfaits. Ses fichiers de données dédiés se trouvent dans
+`testlogiciel/src/test/resources/integration/`.
+
+Ces scénarios couvrent la création et le classement de forfaits, les cas où
+aucun forfait ne peut être créé (trajet aller ou retour absent, budget
+insuffisant, note d'hôtel trop exigeante ou données JSON invalides), le filtrage
+des activités par catégorie et budget, la recherche sans préférence de
+transport, ainsi que les correspondances valides et trop courtes.
+La classe `TripPlannerIT` contient actuellement 11 scénarios d'intégration.

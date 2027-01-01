@@ -1,0 +1,16 @@
+[
+  {
+    "address": "Musée de Paris",
+    "city": "Paris",
+    "date": "2027-03-16",
+    "activityCategorie": "EXPOSITION",
+    "price": 20.0
+  },
+  {
+    "address": "Salle de concert de Paris",
+    "city": "Paris",
+    "date": "2027-03-17",
+    "activityCategorie": "MUSIQUE",
+    "price": 30.0
+  }
+]

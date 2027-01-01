@@ -67,6 +67,19 @@ Lancer toute la suite de tests :
 mvn test
 ```
 
+Lancer les tests d'intégration (`*IT`) :
+
+```bash
+mvn integration-test
+```
+
+Pour que Maven vérifie également le résultat des tests d'intégration et échoue
+en cas d'échec, exécutez le cycle complet :
+
+```bash
+mvn verify
+```
+
 Générer le rapport de couverture JaCoCo :
 
 ```bash
